@@ -1,0 +1,730 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_cb_topic">
+    <sys_cb_topic action="INSERT_OR_UPDATE">
+        <applicability/>
+        <applicability_mode>query</applicability_mode>
+        <autopilot_topic>false</autopilot_topic>
+        <category>737f34d9c3697a102cd8b61ed401312a</category>
+        <channels/>
+        <connect_queue/>
+        <context_profiles/>
+        <description/>
+        <dialog_acts_enabled>false</dialog_acts_enabled>
+        <expose_on_palette>false</expose_on_palette>
+        <flexible_conversation_switching>false</flexible_conversation_switching>
+        <foundational>false</foundational>
+        <graph>{
+  "graph_api_version": "1.0.82",
+  "goals": {
+    "primary": {
+      "id": "primary",
+      "trigger": {
+        "type": "primary"
+      },
+      "name": "primary",
+      "applicability": "",
+      "description": "",
+      "nodes": {
+        "ad9fc15ba6d04fac980606f6d5819fe8": {
+          "id": "ad9fc15ba6d04fac980606f6d5819fe8",
+          "stepType": "Start",
+          "name": "Start",
+          "greetingResponse": {
+            "value": [
+              {
+                "type": "paragraph",
+                "children": [
+                  {
+                    "text": "I can help you find and update NeedIt records for a type of request."
+                  }
+                ]
+              }
+            ],
+            "mode": "simple"
+          }
+        },
+        "784fe6ec4fab4a0fa56552e9b5c5f182": {
+          "id": "784fe6ec4fab4a0fa56552e9b5c5f182",
+          "stepType": "TerminateGoal",
+          "name": "End",
+          "confirmationMessage": {
+            "value": [
+              {
+                "type": "paragraph",
+                "children": [
+                  {
+                    "text": "Ask again when you need to update other NeedIt records."
+                  }
+                ]
+              }
+            ],
+            "mode": "simple"
+          }
+        },
+        "6cca5ede5b874540b40877f613c49393": {
+          "name": "NeedIt Type",
+          "prompt": {
+            "value": [
+              {
+                "type": "paragraph",
+                "children": [
+                  {
+                    "text": "Which type of NeedIt record would you like to view?"
+                  }
+                ]
+              }
+            ],
+            "mode": "simple"
+          },
+          "confirmMessage": {
+            "value": "",
+            "mode": "simple"
+          },
+          "acknowledgeMsg": {
+            "value": "",
+            "mode": "simple"
+          },
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          },
+          "skippable": {
+            "value": "",
+            "mode": "query"
+          },
+          "skipReprompt": {
+            "value": "",
+            "mode": "query"
+          },
+          "defaultValue": {
+            "value": "",
+            "mode": "simple"
+          },
+          "variableId": "b631784f1c32471cb7cfc1117c1e0e4e",
+          "detailDescription": "",
+          "id": "6cca5ede5b874540b40877f613c49393",
+          "stepType": "ChoicePrompt",
+          "hasCardHeader": false,
+          "cardMetadata": {
+            "mode": "card",
+            "metadataScript": "",
+            "cardTemplate": "",
+            "cardFields": {},
+            "cardDefinition": {}
+          },
+          "withNluUserInput": false,
+          "skipIfFulfilled": false
+        },
+        "4e05c1f741f445e38a31433acb05f478": {
+          "id": "4e05c1f741f445e38a31433acb05f478",
+          "stepType": "TextOutput",
+          "name": "Confirm NeedIt Type",
+          "secure": false,
+          "value": [
+            {
+              "value": "(function execute() {\n      // Return the display value (Label) for the needit_type choice\n      return 'You selected: ' + vaInputs.needit_type.getDisplayValue();\n  })()",
+              "mode": "script"
+            }
+          ],
+          "isCollapsible": true,
+          "requestFeedback": true,
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          }
+        },
+        "fdca41afa6454f75bafc0329e39dd124": {
+          "name": "NeedIt List",
+          "prompt": {
+            "value": [
+              {
+                "type": "paragraph",
+                "children": [
+                  {
+                    "text": "Select a NeedIt record to view."
+                  }
+                ]
+              }
+            ],
+            "mode": "simple"
+          },
+          "confirmMessage": {
+            "value": "",
+            "mode": "simple"
+          },
+          "acknowledgeMsg": {
+            "value": "",
+            "mode": "simple"
+          },
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          },
+          "skippable": {
+            "value": "",
+            "mode": "query"
+          },
+          "skipReprompt": {
+            "value": "",
+            "mode": "query"
+          },
+          "defaultValue": {
+            "value": "",
+            "mode": "simple"
+          },
+          "variableId": "d8bc3f084d19424baf2788d1396e88ca",
+          "detailDescription": "",
+          "id": "fdca41afa6454f75bafc0329e39dd124",
+          "stepType": "ReferenceChoicePrompt",
+          "mode": "external",
+          "script": "(function execute(table) {\n  \n      // Initialize an array for the list of NeedIt records to show\n      var options = [];\n  \n      // Query the table selected in the Table field for active records with the \n      // u_request_type selected in the NeedIt Type node where the user is the \n      // u_requested_for. Order the results by the When needed value.\n      var grNI = new GlideRecord(table);\n      grNI.addQuery('u_request_type',vaInputs.needit_type.getValue());\n      grNI.addQuery('active','true');\n      grNI.addQuery('u_requested_for',vaInputs.user);\n      grNI.orderBy('u_when_needed');\n      grNI.query();\n  \n      // Push a value and label pair to the array for each record the query returns.\n      // The value is the unique value. The label is the number, u_when_needed, and         // short_description values for the NeedIt record.\n      while(grNI.next()) {\n          options.push({ 'value': grNI.getUniqueValue(), 'label': grNI.getValue('number') + \" (\" + grNI.getDisplayValue('u_when_needed') + \"): \" + grNI.getValue('short_description') });\n      }\n  \n      // Return the array\n      return options;\n  \n  })(table)",
+          "metadataScript": "",
+          "cardData": {},
+          "isMultipleSelect": false,
+          "noRecordsResponseMsg": {
+            "value": [
+              {
+                "type": "paragraph",
+                "children": [
+                  {
+                    "text": "You have no open NeedIt records."
+                  }
+                ]
+              }
+            ],
+            "mode": "simple"
+          },
+          "condition": {
+            "value": "(function execute(table) {\n  \n      // Initialize an array for the list of NeedIt records to show\n      var options = [];\n  \n      // Query the table selected in the Table field for active records with the \n      // u_request_type selected in the NeedIt Type node where the user is the \n      // u_requested_for. Order the results by the When needed value.\n      var grNI = new GlideRecord(table);\n      grNI.addQuery('u_request_type',vaInputs.needit_type.getValue());\n      grNI.addQuery('active','true');\n      grNI.addQuery('u_requested_for',vaInputs.user);\n      grNI.orderBy('u_when_needed');\n      grNI.query();\n  \n      // Push a value and label pair to the array for each record the query returns.\n      // The value is the unique value. The label is the number, u_when_needed, and         // short_description values for the NeedIt record.\n      while(grNI.next()) {\n          options.push({ 'value': grNI.getUniqueValue(), 'label': grNI.getValue('number') + \" (\" + grNI.getDisplayValue('u_when_needed') + \"): \" + grNI.getValue('short_description') });\n      }\n  \n      // Return the array\n      return options;\n  \n  })(table)",
+            "mode": "external_script"
+          },
+          "hasCardHeader": false,
+          "cardMetadata": {
+            "mode": "card",
+            "metadataScript": "",
+            "cardTemplate": "",
+            "cardFields": {},
+            "cardDefinition": {}
+          },
+          "withNluUserInput": false,
+          "skipIfFulfilled": false
+        },
+        "5e8c7001d57c440ab2258641faa781e8": {
+          "id": "5e8c7001d57c440ab2258641faa781e8",
+          "stepType": "RecordOutput",
+          "name": "NeedIt Card",
+          "variableId": "d8bc3f084d19424baf2788d1396e88ca",
+          "cardTemplate": "General",
+          "cardFields": {},
+          "mode": "variable",
+          "tableName": "x_58872_needit_needit",
+          "fields": [
+            "priority",
+            "short_description",
+            "u_when_needed"
+          ],
+          "cardDefinition": {
+            "name": "Record",
+            "value": "General"
+          },
+          "requestFeedback": true,
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          },
+          "condition": {
+            "mode": "glide_query",
+            "value": ""
+          }
+        },
+        "f94f176bd69b4859a7ab39e9976ad772": {
+          "id": "f94f176bd69b4859a7ab39e9976ad772",
+          "stepType": "BooleanPrompt",
+          "name": "Search Again",
+          "prompt": {
+            "value": [
+              {
+                "type": "paragraph",
+                "children": [
+                  {
+                    "text": "Would you like to view another NeedIt Record?"
+                  }
+                ]
+              }
+            ],
+            "mode": "simple"
+          },
+          "confirmMessage": {
+            "value": "",
+            "mode": "simple"
+          },
+          "acknowledgeMsg": {
+            "value": "",
+            "mode": "simple"
+          },
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          },
+          "skippable": {
+            "value": "",
+            "mode": "query"
+          },
+          "skipReprompt": {
+            "value": "",
+            "mode": "query"
+          },
+          "defaultValue": {
+            "value": "",
+            "mode": "simple"
+          },
+          "hasCardHeader": false,
+          "cardMetadata": {
+            "mode": "card",
+            "metadataScript": "",
+            "cardTemplate": "",
+            "cardFields": {},
+            "cardDefinition": {}
+          },
+          "withNluUserInput": false,
+          "skipIfFulfilled": false,
+          "variableId": "ae5d95ec12584eb3a6a53b98787fffb7",
+          "detailDescription": ""
+        },
+        "82d62e8a8bce4ceba1d1a6df189f89a2": {
+          "id": "82d62e8a8bce4ceba1d1a6df189f89a2",
+          "stepType": "Decision",
+          "name": "Find more NeedIt records?"
+        },
+        "c2d8e1b868a44fd2a3526e036e1bd4e3": {
+          "id": "c2d8e1b868a44fd2a3526e036e1bd4e3",
+          "stepType": "DateTimePrompt",
+          "name": "New When Needed Date",
+          "prompt": {
+            "value": [
+              {
+                "type": "paragraph",
+                "children": [
+                  {
+                    "text": "When do you need the NeedIt completed?"
+                  }
+                ]
+              }
+            ],
+            "mode": "simple"
+          },
+          "confirmMessage": {
+            "value": "",
+            "mode": "simple"
+          },
+          "acknowledgeMsg": {
+            "value": "",
+            "mode": "simple"
+          },
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          },
+          "skippable": {
+            "value": "",
+            "mode": "query"
+          },
+          "skipReprompt": {
+            "value": "",
+            "mode": "query"
+          },
+          "defaultValue": {
+            "value": "",
+            "mode": "simple"
+          },
+          "hasCardHeader": false,
+          "cardMetadata": {
+            "mode": "card",
+            "metadataScript": "",
+            "cardTemplate": "",
+            "cardFields": {},
+            "cardDefinition": {}
+          },
+          "withNluUserInput": false,
+          "skipIfFulfilled": false,
+          "variableId": "6a4a0c3c328744188a7e47f3b35119ee",
+          "detailDescription": ""
+        },
+        "d0932b4d43ed4fdea1e974e2e13fffd8": {
+          "id": "d0932b4d43ed4fdea1e974e2e13fffd8",
+          "stepType": "CrudAction",
+          "name": "Change When Needed Date",
+          "template": {
+            "query": {
+              "terms": [
+                {
+                  "prefix": "",
+                  "operator": "=",
+                  "operand": "u_when_needed",
+                  "expression": "{{vaInputs.new_when_needed_date}}",
+                  "id": "b0e8aba9a93b4d9386b24f025a4b2dbb"
+                }
+              ]
+            },
+            "queryString": "u_when_needed={{vaInputs.new_when_needed_date}}"
+          },
+          "mode": "update",
+          "record": "d8bc3f084d19424baf2788d1396e88ca",
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          },
+          "attachments": [
+            {
+              "value": "",
+              "mode": "simple"
+            }
+          ],
+          "variableId": "6a574d85ebb44d04b82dc9424a72586d"
+        },
+        "701de3c34075452aad2f1231caecacab": {
+          "id": "701de3c34075452aad2f1231caecacab",
+          "stepType": "RecordOutput",
+          "name": "Updated NeedIt",
+          "variableId": "d8bc3f084d19424baf2788d1396e88ca",
+          "cardTemplate": "General",
+          "cardFields": {},
+          "mode": "variable",
+          "tableName": "x_58872_needit_needit",
+          "fields": [
+            "priority",
+            "short_description",
+            "u_when_needed"
+          ],
+          "cardDefinition": {
+            "name": "Record",
+            "value": "General"
+          },
+          "requestFeedback": true,
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          },
+          "condition": {
+            "mode": "glide_query",
+            "value": ""
+          }
+        },
+        "ca958c5ff6e54fd396dc15d616d0ef6f": {
+          "id": "ca958c5ff6e54fd396dc15d616d0ef6f",
+          "name": "Update search_count",
+          "script": "(function execute() {\n      // Add 1 to the search_count variable\n      vaVars.search_count = vaVars.search_count + 1;\n  })()",
+          "stepType": "ScriptAction",
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          }
+        },
+        "b00f9b202b424686a6515da14aa2f2ce": {
+          "id": "b00f9b202b424686a6515da14aa2f2ce",
+          "stepType": "TextOutput",
+          "name": "Limit Reached",
+          "secure": false,
+          "value": [
+            {
+              "value": "(function execute() {\n      // If Live Chat is available, inform users they will be transfered to a live agent\n      // otherwise, let them know how to work with more NeedIt records\n      if (vaSystem.isLiveAgentAvailable()){\n          return 'You have reached your NeedIt search limit. I will transfer you to a live agent for assistance.'\n      } else {\n          return 'You have reached your NeedIt search limit. If you need to work with multiple NeedIt records, open NeedIt &gt; My NeedIt Requests.'\n      }\n  })()",
+              "mode": "script"
+            }
+          ],
+          "isCollapsible": true,
+          "requestFeedback": true,
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          }
+        },
+        "f723ca18aeca49b5b9668e3bfc7a10b5": {
+          "id": "f723ca18aeca49b5b9668e3bfc7a10b5",
+          "name": "Transfer to Agent",
+          "script": "(function execute() {\n      // Transfer to a live agent\n      vaSystem.connectToAgent()\n  })()",
+          "stepType": "ScriptAction",
+          "applicability": {
+            "value": "",
+            "mode": "query"
+          }
+        },
+        "7f0564d700964d7b945f82b0ecfb1535": {
+          "id": "7f0564d700964d7b945f82b0ecfb1535",
+          "stepType": "Decision",
+          "name": "Decision"
+        }
+      },
+      "edges": [
+        {
+          "id": "e047873ecd6d4f108a679441d53a7b83",
+          "edgeType": "Branch",
+          "source": "82d62e8a8bce4ceba1d1a6df189f89a2",
+          "target": "784fe6ec4fab4a0fa56552e9b5c5f182",
+          "sourcePort": "",
+          "targetPort": "",
+          "expression": {
+            "value": "vaInputs.search_again=false",
+            "mode": "query"
+          },
+          "label": "No"
+        },
+        {
+          "id": "e075b6b11aed462ca6dfe217c1eaa298",
+          "edgeType": "Edge",
+          "source": "ad9fc15ba6d04fac980606f6d5819fe8",
+          "target": "6cca5ede5b874540b40877f613c49393",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "84bda72829c84974ab873b0b710eb14e",
+          "edgeType": "Edge",
+          "source": "6cca5ede5b874540b40877f613c49393",
+          "target": "4e05c1f741f445e38a31433acb05f478",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "8598838a85064694bfc5a1cb7699cb17",
+          "edgeType": "Edge",
+          "source": "4e05c1f741f445e38a31433acb05f478",
+          "target": "fdca41afa6454f75bafc0329e39dd124",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "c783518dcde842ca97679f336365e282",
+          "edgeType": "Edge",
+          "source": "fdca41afa6454f75bafc0329e39dd124",
+          "target": "5e8c7001d57c440ab2258641faa781e8",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "bdfe618898b54e59b4a4da40b8d08b6a",
+          "edgeType": "Edge",
+          "source": "f94f176bd69b4859a7ab39e9976ad772",
+          "target": "82d62e8a8bce4ceba1d1a6df189f89a2",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "1a9585f16d9c40ab8d80025a0a48258b",
+          "edgeType": "Edge",
+          "source": "5e8c7001d57c440ab2258641faa781e8",
+          "target": "c2d8e1b868a44fd2a3526e036e1bd4e3",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "5be53fa4346e402d9664d6fdabed546f",
+          "edgeType": "Edge",
+          "source": "c2d8e1b868a44fd2a3526e036e1bd4e3",
+          "target": "d0932b4d43ed4fdea1e974e2e13fffd8",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "8fc0edd45f224362b5e8e4c536747391",
+          "edgeType": "Edge",
+          "source": "d0932b4d43ed4fdea1e974e2e13fffd8",
+          "target": "701de3c34075452aad2f1231caecacab",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "0f5fd5f4a3d04d74a1931d691f603e76",
+          "edgeType": "Edge",
+          "source": "701de3c34075452aad2f1231caecacab",
+          "target": "f94f176bd69b4859a7ab39e9976ad772",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "2317f4e39e53411bb5565573173846c4",
+          "edgeType": "Branch",
+          "source": "82d62e8a8bce4ceba1d1a6df189f89a2",
+          "target": "ca958c5ff6e54fd396dc15d616d0ef6f",
+          "sourcePort": "",
+          "targetPort": "",
+          "expression": {
+            "value": "vaInputs.search_again=true",
+            "mode": "query"
+          },
+          "label": "Yes"
+        },
+        {
+          "id": "fe9bfe97cf1e430cbe0b90442789d375",
+          "edgeType": "Edge",
+          "source": "b00f9b202b424686a6515da14aa2f2ce",
+          "target": "f723ca18aeca49b5b9668e3bfc7a10b5",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "03841c83edc34e3181c23419fa8a6ac1",
+          "edgeType": "Edge",
+          "source": "f723ca18aeca49b5b9668e3bfc7a10b5",
+          "target": "6cca5ede5b874540b40877f613c49393",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "a6cf1177006f4f9197204437bb761dfc",
+          "edgeType": "Edge",
+          "source": "ca958c5ff6e54fd396dc15d616d0ef6f",
+          "target": "7f0564d700964d7b945f82b0ecfb1535",
+          "sourcePort": "",
+          "targetPort": ""
+        },
+        {
+          "id": "d98314d233b540c49d4659c0723a0d35",
+          "edgeType": "Branch",
+          "source": "7f0564d700964d7b945f82b0ecfb1535",
+          "target": "b00f9b202b424686a6515da14aa2f2ce",
+          "sourcePort": "",
+          "targetPort": "",
+          "expression": {
+            "mode": "script",
+            "value": "(function execute() {\n      // If Live Chat is available, return true\n      // otherwise, return false\n      if (vaSystem.isLiveAgentAvailable()){\n          return true;\n      } else {\n          return false;\n      }\n  })()"
+          },
+          "label": "Script"
+        }
+      ]
+    }
+  },
+  "variables": {
+    "4a5d82726cf14c69b68b996b59deae71": {
+      "id": "4a5d82726cf14c69b68b996b59deae71",
+      "name": "LiveAgent_application",
+      "value": {
+        "mode": "simple",
+        "value": null
+      },
+      "varType": "script",
+      "category": "vaVars"
+    },
+    "current-user": {
+      "category": "vaInputs",
+      "id": "current-user",
+      "label": "User",
+      "name": "user",
+      "table": "sys_user",
+      "varType": "reference"
+    },
+    "b631784f1c32471cb7cfc1117c1e0e4e": {
+      "id": "b631784f1c32471cb7cfc1117c1e0e4e",
+      "name": "needit_type",
+      "label": "NeedIt Type",
+      "varType": "choice",
+      "choices": [
+        {
+          "label": "Legal",
+          "value": "legal"
+        },
+        {
+          "label": "Facilities",
+          "value": "facilities"
+        },
+        {
+          "label": "Human Resources",
+          "value": "human resources",
+          "checked": true,
+          "meta": {}
+        }
+      ],
+      "category": "vaInputs",
+      "nodeId": "6cca5ede5b874540b40877f613c49393",
+      "isHidden": false
+    },
+    "d8bc3f084d19424baf2788d1396e88ca": {
+      "id": "d8bc3f084d19424baf2788d1396e88ca",
+      "name": "needit_list",
+      "label": "NeedIt List",
+      "varType": "reference",
+      "table": "x_58872_needit_needit",
+      "category": "vaInputs",
+      "autoSelect": false,
+      "autoSelectExpression": "",
+      "nodeId": "701de3c34075452aad2f1231caecacab",
+      "isHidden": false
+    },
+    "ae5d95ec12584eb3a6a53b98787fffb7": {
+      "id": "ae5d95ec12584eb3a6a53b98787fffb7",
+      "name": "search_again",
+      "label": "Search Again",
+      "varType": "boolean",
+      "secure": false,
+      "category": "vaInputs",
+      "nodeId": "f94f176bd69b4859a7ab39e9976ad772",
+      "isHidden": false
+    },
+    "6a4a0c3c328744188a7e47f3b35119ee": {
+      "id": "6a4a0c3c328744188a7e47f3b35119ee",
+      "name": "new_when_needed_date",
+      "label": "New When Needed Date",
+      "varType": "date_time",
+      "secure": false,
+      "category": "vaInputs",
+      "mode": "date_time",
+      "nodeId": "c2d8e1b868a44fd2a3526e036e1bd4e3",
+      "isHidden": false
+    },
+    "6a574d85ebb44d04b82dc9424a72586d": {
+      "id": "6a574d85ebb44d04b82dc9424a72586d",
+      "name": "change_when_needed_date",
+      "label": "Change When Needed Date",
+      "varType": "reference",
+      "table": "",
+      "inactive": true,
+      "category": "vaInputs",
+      "nodeId": "d0932b4d43ed4fdea1e974e2e13fffd8",
+      "isHidden": false
+    },
+    "bcf1cebb260f4eedb4be461fc7abd0c2": {
+      "id": "bcf1cebb260f4eedb4be461fc7abd0c2",
+      "value": {
+        "mode": "simple",
+        "value": "0"
+      },
+      "name": "search_count",
+      "label": "search_count",
+      "varType": "script",
+      "category": "vaVars"
+    }
+  }
+}</graph>
+        <key_phrases>Update NeedIt Records</key_phrases>
+        <library>false</library>
+        <live_agent>false</live_agent>
+        <model_type>nlu_keyword</model_type>
+        <modify_confirmation_enabled>false</modify_confirmation_enabled>
+        <name>Update NeedIt Records</name>
+        <nlu_intent/>
+        <nlu_intent_label/>
+        <nlu_model/>
+        <nlu_model_label/>
+        <nlu_provider/>
+        <palette_label/>
+        <roles/>
+        <root_topic_id/>
+        <secure_custom_input_control>false</secure_custom_input_control>
+        <source_topic_id/>
+        <sys_class_name>sys_cb_topic</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2025-11-30 08:32:00</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_id>5c11459dc3697a102cd8b61ed4013166</sys_id>
+        <sys_mod_count>24</sys_mod_count>
+        <sys_name>Update NeedIt Records</sys_name>
+        <sys_package display_value="NeedIt Virtual Agent Conversations" source="x_684683_needit_0">efdeb459c3697a102cd8b61ed4013105</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="NeedIt Virtual Agent Conversations">efdeb459c3697a102cd8b61ed4013105</sys_scope>
+        <sys_update_name>sys_cb_topic_5c11459dc3697a102cd8b61ed4013166</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-11-30 09:33:58</sys_updated_on>
+        <title>Update NeedIt Records</title>
+        <triggerable_by_notification>false</triggerable_by_notification>
+        <type>STANDARD</type>
+    </sys_cb_topic>
+    <sys_translated_text action="delete_multiple" query="documentkey=5c11459dc3697a102cd8b61ed4013166"/>
+</record_update>
